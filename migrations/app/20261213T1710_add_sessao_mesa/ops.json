@@ -1,0 +1,434 @@
+[
+  {
+    "id": "table.SessaoMesa",
+    "label": "Create table \"SessaoMesa\"",
+    "summary": "Creates table \"SessaoMesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SessaoMesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SessaoMesa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SessaoMesa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SessaoMesa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SessaoMesa\"",
+        "sql": "CREATE TABLE \"public\".\"SessaoMesa\" (\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"expiraEmSeg\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"mesaId\" int4 NOT NULL,\n  \"status\" text DEFAULT 'aberta' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SessaoMesa_status_check_f4bde19c\" CHECK (\"status\" IN ('aberta', 'finalizada', 'encerrada'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SessaoMesa\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SessaoMesa\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SessaoMesa\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.Pedido.sessaoId",
+    "label": "Add column sessaoId to Pedido",
+    "summary": "Adds column sessaoId to table Pedido",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sessaoId",
+        "table": "Pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sessaoId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Pedido",
+          "sessaoId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sessaoId\" on \"Pedido\""
+        }
+      },
+      {
+        "description": "ensure table \"Pedido\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Pedido\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Pedido",
+            "column": "sessaoId",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sessaoId\"",
+        "sql": "ALTER TABLE \"public\".\"Pedido\" ADD COLUMN \"sessaoId\" int4 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sessaoId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Pedido",
+          "sessaoId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sessaoId\" on \"Pedido\""
+        }
+      },
+      {
+        "description": "verify column \"sessaoId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Pedido",
+          "sessaoId",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"sessaoId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Pedido",
+          "sessaoId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Pedido.Pedido_sessaoId_idx_02f4fdb6",
+    "label": "Create index \"Pedido_sessaoId_idx_02f4fdb6\" on \"Pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Pedido_sessaoId_idx_02f4fdb6",
+        "table": "Pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Pedido_sessaoId_idx_02f4fdb6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Pedido_sessaoId_idx_02f4fdb6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Pedido_sessaoId_idx_02f4fdb6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Pedido_sessaoId_idx_02f4fdb6\"",
+        "sql": "CREATE INDEX \"Pedido_sessaoId_idx_02f4fdb6\" ON \"public\".\"Pedido\" (\"sessaoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Pedido_sessaoId_idx_02f4fdb6\" exists on \"Pedido\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Pedido_sessaoId_idx_02f4fdb6\"",
+          "i",
+          "I",
+          "\"public\".\"Pedido\"",
+          "btree",
+          "[\"sessaoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SessaoMesa.SessaoMesa_mesaId_idx_81c645f6",
+    "label": "Create index \"SessaoMesa_mesaId_idx_81c645f6\" on \"SessaoMesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SessaoMesa_mesaId_idx_81c645f6",
+        "table": "SessaoMesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SessaoMesa_mesaId_idx_81c645f6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SessaoMesa_mesaId_idx_81c645f6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SessaoMesa_mesaId_idx_81c645f6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SessaoMesa_mesaId_idx_81c645f6\"",
+        "sql": "CREATE INDEX \"SessaoMesa_mesaId_idx_81c645f6\" ON \"public\".\"SessaoMesa\" (\"mesaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SessaoMesa_mesaId_idx_81c645f6\" exists on \"SessaoMesa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SessaoMesa_mesaId_idx_81c645f6\"",
+          "i",
+          "I",
+          "\"public\".\"SessaoMesa\"",
+          "btree",
+          "[\"mesaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SessaoMesa.SessaoMesa_userId_idx_a489d58a",
+    "label": "Create index \"SessaoMesa_userId_idx_a489d58a\" on \"SessaoMesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SessaoMesa_userId_idx_a489d58a",
+        "table": "SessaoMesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SessaoMesa_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SessaoMesa_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SessaoMesa_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SessaoMesa_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"SessaoMesa_userId_idx_a489d58a\" ON \"public\".\"SessaoMesa\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SessaoMesa_userId_idx_a489d58a\" exists on \"SessaoMesa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SessaoMesa_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"SessaoMesa\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SessaoMesa.SessaoMesa_mesaId_fkey",
+    "label": "Add foreign key \"SessaoMesa_mesaId_fkey\" on \"SessaoMesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SessaoMesa_mesaId_fkey",
+        "table": "SessaoMesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SessaoMesa_mesaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SessaoMesa_mesaId_fkey",
+          "public",
+          "\"public\".\"SessaoMesa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SessaoMesa_mesaId_fkey\" on \"SessaoMesa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SessaoMesa_mesaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SessaoMesa\"\nADD CONSTRAINT \"SessaoMesa_mesaId_fkey\"\nFOREIGN KEY (\"mesaId\")\nREFERENCES \"public\".\"Mesa\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SessaoMesa_mesaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SessaoMesa_mesaId_fkey",
+          "public",
+          "\"public\".\"SessaoMesa\"",
+          "f",
+          "[\"mesaId\"]",
+          "\"public\".\"Mesa\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SessaoMesa.SessaoMesa_userId_fkey",
+    "label": "Add foreign key \"SessaoMesa_userId_fkey\" on \"SessaoMesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SessaoMesa_userId_fkey",
+        "table": "SessaoMesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SessaoMesa_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SessaoMesa_userId_fkey",
+          "public",
+          "\"public\".\"SessaoMesa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SessaoMesa_userId_fkey\" on \"SessaoMesa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SessaoMesa_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SessaoMesa\"\nADD CONSTRAINT \"SessaoMesa_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SessaoMesa_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SessaoMesa_userId_fkey",
+          "public",
+          "\"public\".\"SessaoMesa\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Pedido.Pedido_sessaoId_fkey",
+    "label": "Add foreign key \"Pedido_sessaoId_fkey\" on \"Pedido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Pedido_sessaoId_fkey",
+        "table": "Pedido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Pedido_sessaoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Pedido_sessaoId_fkey",
+          "public",
+          "\"public\".\"Pedido\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Pedido_sessaoId_fkey\" on \"Pedido\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Pedido_sessaoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Pedido\"\nADD CONSTRAINT \"Pedido_sessaoId_fkey\"\nFOREIGN KEY (\"sessaoId\")\nREFERENCES \"public\".\"SessaoMesa\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Pedido_sessaoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Pedido_sessaoId_fkey",
+          "public",
+          "\"public\".\"Pedido\"",
+          "f",
+          "[\"sessaoId\"]",
+          "\"public\".\"SessaoMesa\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

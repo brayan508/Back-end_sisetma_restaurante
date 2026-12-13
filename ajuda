@@ -1,0 +1,4 @@
+→ Step 1: npx prisma contract emit
+→ Step 2: npx prisma migration status
+→ Step 3: npx prisma db migrate
+→ Read its help: prisma contract emit --help

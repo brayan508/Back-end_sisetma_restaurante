@@ -1,0 +1,132 @@
+// use prisma-8
+
+
+model User {
+  id           Int                @id @default(autoincrement())
+  email        String             @unique
+  name         String
+  cnpj         String             @unique
+  passwordHash String
+  phone        String?
+  funcionarios Funcionario[]
+  mesas        Mesa[]
+  categorias   Categoria[]
+  produtos     Produto[]
+  pedidos      Pedido[]           // <- adicione aqui
+  sessoes      SessaoMesa[]
+  createdAt    temporal.CreatedAt
+  updatedAt    temporal.UpdatedAt
+}
+
+enum Cargo {
+  garcom
+  cozinheiro
+  outros
+}
+
+model Funcionario {
+  id           Int                @id @default(autoincrement())
+  nome         String
+  cargo        Cargo
+  email        String             @unique
+  passwordHash String
+  userId       Int
+  user         User               @relation(fields: [userId], references: [id])
+  createdAt    temporal.CreatedAt
+  updatedAt    temporal.UpdatedAt
+}
+
+model Mesa {
+  id        Int                @id @default(autoincrement())
+  numero    Int
+  token     String             @unique
+  userId    Int
+  user      User               @relation(fields: [userId], references: [id])
+  pedidos   Pedido[]           // <- adicione aqui
+  sessoes   SessaoMesa[]
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([userId, numero])
+}
+
+model Categoria {
+  id        Int                @id @default(autoincrement())
+  nome      String
+  userId    Int
+  user      User               @relation(fields: [userId], references: [id])
+  produtos  Produto[]
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@unique([userId, nome])
+}
+
+model Produto {
+  id             Int                @id @default(autoincrement())
+  nome           String
+  descricao      String?
+  precoCentavos  Int
+  imagemUrl      String?
+  ativo          Boolean            @default(true)
+  categoriaId    Int
+  categoria      Categoria          @relation(fields: [categoriaId], references: [id])
+  userId         Int
+  user           User               @relation(fields: [userId], references: [id])
+  itens          ItemPedido[]       // <- adicione aqui
+  createdAt      temporal.CreatedAt
+  updatedAt      temporal.UpdatedAt
+}
+
+enum StatusPedido {
+  pendente
+  preparando
+  pronto
+  entregue
+  cancelado
+}
+
+model Pedido {
+  id             Int                @id @default(autoincrement())
+  sessaoId       Int
+  sessao         SessaoMesa         @relation(fields: [sessaoId], references: [id])
+  status         StatusPedido       @default(pendente)
+  totalCentavos  Int
+  mesaId         Int
+  mesa           Mesa               @relation(fields: [mesaId], references: [id])
+  userId         Int
+  user           User               @relation(fields: [userId], references: [id])
+  itens          ItemPedido[]
+  createdAt      temporal.CreatedAt
+  updatedAt      temporal.UpdatedAt
+}
+
+model ItemPedido {
+  id             Int       @id @default(autoincrement())
+  pedidoId       Int
+  pedido         Pedido    @relation(fields: [pedidoId], references: [id])
+  produtoId      Int
+  produto        Produto   @relation(fields: [produtoId], references: [id])
+  nome           String
+  precoCentavos  Int
+  quantidade     Int
+}
+
+enum StatusSessao {
+  aberta
+  finalizada
+  encerrada
+}
+
+model SessaoMesa {
+  id          Int                @id @default(autoincrement())
+  status      StatusSessao       @default(aberta)
+  expiraEmSeg Int
+  mesaId      Int
+  mesa        Mesa               @relation(fields: [mesaId], references: [id])
+  userId      Int
+  user        User               @relation(fields: [userId], references: [id])
+  pedidos     Pedido[]
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+}
