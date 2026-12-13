@@ -6,7 +6,7 @@ import { abrirSessaoMesa, cardapioDaSessao} from "../controller/clientes/cardapi
 import { adicionarProduto, listarProdutos } from "../controller/adiministracao/produto.controller.js";
 import { adicionarMesa, listarMesas } from "../controller/adiministracao/mesas.controller.js";
 import { login, logout, register } from "../controller/adiministracao/user.controller.js";
-import { criarPedido, listarPedidos } from "../controller/clientes/pedido.controller.js";
+import { criarPedido, encerrarPedido, listarPedidos } from "../controller/clientes/pedido.controller.js";
 import { estadoSessao, estenderSessao, finalizarSessao } from "../controller/clientes/sessao.controller.js";
 import { encerrarConta, listarContas } from "../controller/adiministracao/caixa.controller.js";
 
@@ -36,6 +36,7 @@ UserRoutes.post("/api/cardapio/mesa/:token/sessao", abrirSessaoMesa);
 
 UserRoutes.post("/api/pedidos", authMesa, criarPedido);   // cliente
 UserRoutes.get("/api/pedidos", auth, listarPedidos);      // admin
+UserRoutes.post("/api/pedidos/:id/encerrar", auth, encerrarPedido);
 
 
 UserRoutes.get("/api/sessao", carregarSessaoMesa, estadoSessao);

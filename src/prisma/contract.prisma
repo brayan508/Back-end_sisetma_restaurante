@@ -88,6 +88,7 @@ enum StatusPedido {
 
 model Pedido {
   id             Int                @id @default(autoincrement())
+  nomeCliente    String?
   sessaoId       Int
   sessao         SessaoMesa         @relation(fields: [sessaoId], references: [id])
   status         StatusPedido       @default(pendente)

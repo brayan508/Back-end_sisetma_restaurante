@@ -12,6 +12,13 @@ export const criarPedido = async (req: MesaRequest, res: Response) => {
   }
 
   const bruto = req.body.itens;
+  const nomeCliente = typeof req.body.nomeCliente === "string"
+    ? req.body.nomeCliente.trim()
+    : "";
+  if (!nomeCliente || nomeCliente.length > 80) {
+    return res.status(400).json({ error: "Informe seu nome (até 80 caracteres)" });
+  }
+
   if (!Array.isArray(bruto) || bruto.length === 0 || bruto.length > 50) {
     return res.status(400).json({ error: "Pedido inválido" });
   }
@@ -69,11 +76,12 @@ export const criarPedido = async (req: MesaRequest, res: Response) => {
     );
 
     const pedido = await db.orm.public.Pedido.create({
-  mesaId: req.mesaId,
-  userId: req.userId,
-  sessaoId: req.sessaoId!,
-  totalCentavos,
-});
+      mesaId: req.mesaId,
+      userId: req.userId,
+      sessaoId: req.sessaoId!,
+      nomeCliente,
+      totalCentavos,
+    });
 
     for (const linha of linhas) {
       await db.orm.public.ItemPedido.create({
@@ -106,6 +114,8 @@ export const listarPedidos = async (req: AuthRequest, res: Response) => {
       pedidos
         .map((p) => ({
           id: p.id,
+          nomeCliente: p.nomeCliente,
+          sessaoId: p.sessaoId,
           status: p.status,
           totalCentavos: p.totalCentavos,
           mesa: numeroDaMesa.get(p.mesaId) ?? null,
@@ -123,5 +133,35 @@ export const listarPedidos = async (req: AuthRequest, res: Response) => {
   } catch (error) {
     console.error("Erro ao listar pedidos:", error);
     return res.status(500).json({ error: "Erro ao listar pedidos" });
+  }
+};
+
+export const encerrarPedido = async (req: AuthRequest, res: Response) => {
+  const pedidoId = Number(req.params.id);
+  if (!req.userId) return res.status(401).json({ error: "Não autenticado" });
+  if (!Number.isInteger(pedidoId)) {
+    return res.status(400).json({ error: "Pedido inválido" });
+  }
+
+  try {
+    const pedido = await db.orm.public.Pedido.where({
+      id: pedidoId,
+      userId: req.userId,
+    }).first();
+
+    if (!pedido) return res.status(404).json({ error: "Pedido não encontrado" });
+    if (pedido.status === "cancelado") {
+      return res.status(409).json({ error: "Não é possível encerrar um pedido cancelado" });
+    }
+
+    await db.orm.public.Pedido.where({
+      id: pedidoId,
+      userId: req.userId,
+    }).update({ status: "entregue" });
+
+    return res.json({ id: pedidoId, status: "entregue" });
+  } catch (error) {
+    console.error("Erro ao encerrar pedido:", error);
+    return res.status(500).json({ error: "Erro ao encerrar pedido" });
   }
 };

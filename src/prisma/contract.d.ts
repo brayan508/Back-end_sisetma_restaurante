@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3383ac808ee4d4383d90e9107f35c509cdb2f48588e37e3cfe084b85a090e759'>;
+  StorageHashBase<'57f342ee9190653bb2c0ee07bee4e35a6c8364d70437ed2ec097b880590b16a4'>;
 export type ExecutionHash =
   ExecutionHashBase<'43747e98178f16244f55dde81f9ff443b01b3e160f7a125fef28686bd49d914b'>;
 export type ProfileHash =
@@ -397,6 +397,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['Pedido']['createdAt'];
     id: FieldOutputTypes['public']['Pedido']['id'];
     mesaId: FieldOutputTypes['public']['Pedido']['mesaId'];
+    nomeCliente: FieldOutputTypes['public']['Pedido']['nomeCliente'];
     sessaoId: FieldOutputTypes['public']['Pedido']['sessaoId'];
     status: FieldOutputTypes['public']['Pedido']['status'];
     totalCentavos: FieldOutputTypes['public']['Pedido']['totalCentavos'];
@@ -816,6 +817,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly nomeCliente: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly sessaoId: {
@@ -1546,6 +1553,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly nomeCliente: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly sessaoId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1621,6 +1632,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly mesaId: { readonly column: 'mesaId' };
+                readonly nomeCliente: { readonly column: 'nomeCliente' };
                 readonly sessaoId: { readonly column: 'sessaoId' };
                 readonly status: { readonly column: 'status' };
                 readonly totalCentavos: { readonly column: 'totalCentavos' };

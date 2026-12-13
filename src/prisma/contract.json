@@ -575,6 +575,13 @@
                   "kind": "scalar"
                 }
               },
+              "nomeCliente": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "sessaoId": {
                 "nullable": false,
                 "type": {
@@ -695,6 +702,9 @@
                 },
                 "mesaId": {
                   "column": "mesaId"
+                },
+                "nomeCliente": {
+                  "column": "nomeCliente"
                 },
                 "sessaoId": {
                   "column": "sessaoId"
@@ -1638,6 +1648,11 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "nomeCliente": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "sessaoId": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -2138,7 +2153,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3383ac808ee4d4383d90e9107f35c509cdb2f48588e37e3cfe084b85a090e759"
+    "storageHash": "57f342ee9190653bb2c0ee07bee4e35a6c8364d70437ed2ec097b880590b16a4"
   },
   "execution": {
     "executionHash": "43747e98178f16244f55dde81f9ff443b01b3e160f7a125fef28686bd49d914b",
