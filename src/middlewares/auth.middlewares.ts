@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { env } from "../config/env.js";
 import { agoraSeg } from "../config/sessao";
 import { db } from "../prisma/db"
 
@@ -8,7 +9,7 @@ export interface AuthRequest extends Request {
 }
 
 export const auth = (req: AuthRequest, res: Response, next: NextFunction) => {
-  const JWT_SECRET = process.env.JWT_SECRET;
+  const JWT_SECRET = env.JWT_SECRET;
   if (!JWT_SECRET) {
     console.error("JWT_SECRET não definido no .env");
     return res.status(500).json({ error: "Erro de configuração do servidor" });
@@ -60,9 +61,9 @@ export const carregarSessaoMesa = async (
   res: Response,
   next: NextFunction,
 ) => {
-  const secret = process.env.JWT_SECRET;
+  const secret = env.JWT_SECRET;
   const cookie = req.cookies.mesa_session;
-  if (!secret || !cookie) {
+  if (!cookie) {
     return res.status(401).json({ error: "Escaneie o QR code da mesa", code: "SEM_SESSAO" });
   }
 

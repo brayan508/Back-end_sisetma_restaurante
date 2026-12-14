@@ -5,7 +5,10 @@ import type { MesaRequest } from "../../middlewares/auth.middlewares.js";
 
 import { agoraSeg, DURACAO_SESSAO_S, COOKIE_MAX_AGE_MS } from "../../config/sessao.js";
 import { atualizarSessao } from "../../config/sessao.repo.js";
+import { env } from "../../config/env.js";
 
+
+const cookieOptions = { httpOnly: true, secure: env.NODE_ENV === "production", sameSite: env.NODE_ENV === "production" ? "none" : "lax", path: "/" } as const;
 
 export const abrirSessaoMesa = async (req: Request, res: Response) => {
   const token = String(req.params.token ?? "");
@@ -17,7 +20,7 @@ export const abrirSessaoMesa = async (req: Request, res: Response) => {
     const mesa = await db.orm.public.Mesa.where({ token }).first();
     if (!mesa) return res.status(404).json({ error: "Mesa não encontrada" });
 
-    const secret = process.env.JWT_SECRET;
+    const secret = env.JWT_SECRET;
     if (!secret) return res.status(500).json({ error: "Erro de configuração" });
 
     const sessoes = await db.orm.public.SessaoMesa.where({ mesaId: mesa.id }).all();
@@ -50,8 +53,8 @@ export const abrirSessaoMesa = async (req: Request, res: Response) => {
 
     res.cookie("mesa_session", jwtSessao, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: env.NODE_ENV === "production",
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: COOKIE_MAX_AGE_MS,
     });
 

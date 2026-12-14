@@ -3,10 +3,11 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { formatZodError, loginSchema, registerSchema } from "../../schemas/auth.schemas";
 import { db } from "../../prisma/db";
+import { env } from "../../config/env.js";
 
 
 
-const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_SECRET = env.JWT_SECRET;
 if (!JWT_SECRET) {
   throw new Error("JWT_SECRET não definido no .env");
 }
@@ -46,8 +47,8 @@ export const login = async (req: Request, res: Response) => {
 
     res.cookie("token", token, {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production", // só HTTPS em produção
-  sameSite: "lax",
+  secure: env.NODE_ENV === "production", // só HTTPS em produção
+  sameSite: env.NODE_ENV === "production" ? "none" : "lax",
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 dias, igual ao JWT
 });
 
@@ -103,8 +104,8 @@ export const register = async (req: Request, res: Response) => {
 export const logout = (_req: Request, res: Response) => {
   res.clearCookie("token", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: env.NODE_ENV === "production",
+    sameSite: env.NODE_ENV === "production" ? "none" : "lax",
   });
   return res.json({ message: "Logout realizado" });
 };
