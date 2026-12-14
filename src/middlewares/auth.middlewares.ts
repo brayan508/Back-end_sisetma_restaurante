@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
-import { agoraSeg } from "../config/sessao";
-import { db } from "../prisma/db"
+import { agoraSeg } from "../config/sessao.js";
+import { db } from "../prisma/db.js"
 
 export interface AuthRequest extends Request {
   userId?: number;

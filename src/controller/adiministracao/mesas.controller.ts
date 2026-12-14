@@ -1,6 +1,6 @@
 import type { Response } from "express";
-import type { AuthRequest } from "../../middlewares/auth.middlewares";
-import { db } from "../../prisma/db";
+import type { AuthRequest } from "../../middlewares/auth.middlewares.js";
+import { db } from "../../prisma/db.js";
 import { randomBytes } from "node:crypto";
 
 

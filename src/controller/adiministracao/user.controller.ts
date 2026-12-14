@@ -1,8 +1,8 @@
 import type { Response, Request } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { formatZodError, loginSchema, registerSchema } from "../../schemas/auth.schemas";
-import { db } from "../../prisma/db";
+import { formatZodError, loginSchema, registerSchema } from "../../schemas/auth.schemas.js";
+import { db } from "../../prisma/db.js";
 import { env } from "../../config/env.js";
 
 
