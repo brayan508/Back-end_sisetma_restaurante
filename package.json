@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test",
     "contract:emit": "prisma contract emit",
+    "postinstall": "prisma generate",
     "start": "tsx index.ts",
     "dev": "tsx watch index.ts"
   },
