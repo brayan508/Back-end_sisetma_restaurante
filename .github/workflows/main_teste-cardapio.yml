@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: '24.x'
 
-      - name: npm install, build, and test
+      - name: Install dependencies and validate the app
         run: |
           npm ci
           npm run typecheck
@@ -67,11 +67,22 @@ jobs:
       - name: Verify Azure health and CORS
         shell: bash
         run: |
+          health_status=""
+          health_body=""
           for attempt in {1..12}; do
-            if curl --fail --silent --show-error https://teste-cardapio-gdghahd5bhbug9dq.brazilsouth-01.azurewebsites.net/health; then
+            health_status=$(curl --silent --show-error --max-time 10 --output /tmp/azure-health-body --write-out '%{http_code}' \
+              https://teste-cardapio-gdghahd5bhbug9dq.brazilsouth-01.azurewebsites.net/health || true)
+            health_body=$(head -c 2000 /tmp/azure-health-body 2>/dev/null || true)
+            if [ "$health_status" = "200" ]; then
+              cat /tmp/azure-health-body
               break
             fi
-            if [ "$attempt" -eq 12 ]; then exit 1; fi
+            if [ "$attempt" -eq 12 ]; then
+              echo "Azure /health falhou após 12 tentativas. HTTP ${health_status:-sem resposta}."
+              echo "Resposta (até 2000 caracteres): ${health_body:-<vazia>}"
+              echo "Confira o Log stream do App Service para ver o erro de inicialização."
+              exit 1
+            fi
             sleep 10
           done
           headers=$(curl --fail --silent --show-error --output /dev/null --dump-header - \
