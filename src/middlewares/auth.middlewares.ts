@@ -80,6 +80,18 @@ export const carregarSessaoMesa = async (
     return res.status(401).json({ error: "Escaneie o QR code da mesa", code: "SEM_SESSAO" });
   }
 
+  // A sessão encerrada pelo caixa não pode continuar autenticando o cliente.
+  // A próxima leitura do QR criará uma nova sessão e substituirá este cookie.
+  if (sessao.status === "encerrada") {
+    res.clearCookie("mesa_session", {
+      httpOnly: true,
+      secure: env.NODE_ENV === "production",
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
+      path: "/",
+    });
+    return res.status(401).json({ error: "Escaneie o QR code da mesa", code: "SEM_SESSAO" });
+  }
+
   req.sessao = sessao;
   req.sessaoId = sessao.id;
   req.mesaId = sessao.mesaId;

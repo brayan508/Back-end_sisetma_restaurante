@@ -25,8 +25,14 @@ export const abrirSessaoMesa = async (req: Request, res: Response) => {
 
     const sessoes = await db.orm.public.SessaoMesa.where({ mesaId: mesa.id }).all();
 
-    // Conta já enviada ao caixa: só o caixa libera a mesa
-    if (sessoes.some((s) => s.status === "finalizada")) {
+    // Só bloqueia se a sessão mais recente ainda estiver aguardando o caixa.
+    // Sessões finalizadas antigas não devem impedir uma nova leitura do QR.
+    const sessaoMaisRecente = sessoes.reduce<typeof sessoes[number] | null>(
+      (maisRecente, sessao) =>
+        !maisRecente || sessao.id > maisRecente.id ? sessao : maisRecente,
+      null,
+    );
+    if (sessaoMaisRecente?.status === "finalizada") {
       return res.status(409).json({
         error: "A conta desta mesa já foi enviada ao caixa.",
         code: "SESSAO_FINALIZADA",
@@ -35,6 +41,7 @@ export const abrirSessaoMesa = async (req: Request, res: Response) => {
 
     const novaExpiracao = agoraSeg() + DURACAO_SESSAO_S;
     let sessao = sessoes.find((s) => s.status === "aberta");
+    const novaComanda = !sessao;
 
     if (!sessao) {
       sessao = await db.orm.public.SessaoMesa.create({
@@ -58,7 +65,7 @@ export const abrirSessaoMesa = async (req: Request, res: Response) => {
       maxAge: COOKIE_MAX_AGE_MS,
     });
 
-    return res.status(204).end();
+    return res.status(novaComanda ? 201 : 204).end();
   } catch (error) {
     console.error("Erro ao abrir sessão da mesa:", error);
     return res.status(500).json({ error: "Erro ao abrir sessão" });
