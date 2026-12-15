@@ -165,3 +165,4 @@ export const encerrarPedido = async (req: AuthRequest, res: Response) => {
     return res.status(500).json({ error: "Erro ao encerrar pedido" });
   }
 };
+

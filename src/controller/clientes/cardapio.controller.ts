@@ -80,7 +80,7 @@ export const cardapioDaSessao = async (req: MesaRequest, res: Response) => {
     // Tudo filtrado pelo dono da mesa
     const [categorias, produtos, dono] = await Promise.all([
       db.orm.public.Categoria.where({ userId: mesa.userId }).all(),
-      db.orm.public.Produto.where({ userId: mesa.userId }).all(),
+      db.orm.public.Produto.where({ userId: mesa.userId, ativo: true }).all(),
       db.orm.public.User.where({ id: mesa.userId }).first(),
     ]);
 

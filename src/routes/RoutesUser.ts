@@ -1,9 +1,9 @@
 import { Router } from "express";
 import { auth, authMesa, carregarSessaoMesa } from "../middlewares/auth.middlewares.js";
 import { adiconarFuncionario, listarFuncionarios } from "../controller/adiministracao/funcionarios.controller.js";
-import { adicionarCategoria, listarCategorias } from "../controller/adiministracao/categoria.controller.js";
+import { adicionarCategoria, atualizarCategoria, excluirCategoria, listarCategorias } from "../controller/adiministracao/categoria.controller.js";
 import { abrirSessaoMesa, cardapioDaSessao} from "../controller/clientes/cardapio.controller.js";
-import { adicionarProduto, listarProdutos } from "../controller/adiministracao/produto.controller.js";
+import { adicionarProduto, atualizarProduto, excluirProduto, listarProdutos } from "../controller/adiministracao/produto.controller.js";
 import { adicionarMesa, listarMesas } from "../controller/adiministracao/mesas.controller.js";
 import { login, logout, register } from "../controller/adiministracao/user.controller.js";
 import { criarPedido, encerrarPedido, listarPedidos } from "../controller/clientes/pedido.controller.js";
@@ -28,7 +28,11 @@ UserRoutes.get("/api/categorias", auth, listarCategorias);
 UserRoutes.post("/api/categorias", auth, adicionarCategoria);
 UserRoutes.get("/api/produtos", auth, listarProdutos);
 UserRoutes.post("/api/produtos", auth, adicionarProduto);
+UserRoutes.put("/api/produtos/:id", auth, atualizarProduto);
+UserRoutes.delete("/api/produtos/:id", auth, excluirProduto);
 
+UserRoutes.put("/api/categorias/:id", auth, atualizarCategoria);
+UserRoutes.delete("/api/categorias/:id", auth, excluirCategoria);
 
 UserRoutes.post("/api/cardapio/mesa/:token/sessao", abrirSessaoMesa);
 

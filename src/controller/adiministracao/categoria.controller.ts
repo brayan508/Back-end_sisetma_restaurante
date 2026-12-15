@@ -2,6 +2,80 @@ import type { Response } from "express";
 import { db } from "../../prisma/db.js";
 import type { AuthRequest } from "../../middlewares/auth.middlewares.js";
 
+
+export const atualizarCategoria = async (req: AuthRequest, res: Response) => {
+  if (!req.userId) return res.status(401).json({ error: "Não autenticado" });
+
+  const id = Number(req.params.id);
+  const nome = String(req.body.nome ?? "").trim();
+
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: "Categoria inválida" });
+  }
+  if (nome.length < 2 || nome.length > 50) {
+    return res.status(400).json({ error: "Nome inválido" });
+  }
+
+  try {
+    const categoria = await db.orm.public.Categoria.where({
+      id,
+      userId: req.userId,
+    }).first();
+    if (!categoria) {
+      return res.status(404).json({ error: "Categoria não encontrada" });
+    }
+
+    await db.orm.public.Categoria.where({ id, userId: req.userId }).update({ nome });
+
+    return res.json({ id, nome });
+  } catch (error) {
+    console.error("Erro ao atualizar categoria:", error);
+    return res.status(500).json({ error: "Erro ao atualizar categoria" });
+  }
+};
+
+export const excluirCategoria = async (req: AuthRequest, res: Response) => {
+  if (!req.userId) return res.status(401).json({ error: "Não autenticado" });
+
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: "Categoria inválida" });
+  }
+
+  try {
+    const categoria = await db.orm.public.Categoria.where({
+      id,
+      userId: req.userId,
+    }).first();
+    if (!categoria) {
+      return res.status(404).json({ error: "Categoria não encontrada" });
+    }
+
+    const emUso = await db.orm.public.Produto.where({
+      categoriaId: id,
+      userId: req.userId,
+    }).first();
+    if (emUso) {
+      return res.status(409).json({
+        error:
+          "Esta categoria possui produtos. Mova ou remova os produtos antes de excluí-la.",
+      });
+    }
+
+    await db.orm.public.Categoria.where({ id, userId: req.userId }).delete();
+
+    return res.status(204).send();
+  } catch (error) {
+    console.error("Erro ao excluir categoria:", error);
+    return res.status(500).json({ error: "Erro ao excluir categoria" });
+  }
+};
+
+
+
+
+
+
 export const listarCategorias = async (req: AuthRequest, res: Response) => {
   if (!req.userId) return res.status(401).json({ error: "Não autenticado" });
 

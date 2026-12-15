@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import { env } from "./src/config/env.js";
 import { UserRoutes } from "./src/routes/RoutesUser.js";
+import { iniciarLimpezaPedidos } from "./src/jobs/limpeza.job.js";
 
 export const app = express();
 if (env.NODE_ENV === "production") app.set("trust proxy", 1);
@@ -74,4 +75,6 @@ process.on("unhandledRejection", (reason) => {
 
 app.listen(env.PORT, "0.0.0.0", () => {
   console.log(`Servidor iniciado na porta ${env.PORT}`);
+  iniciarLimpezaPedidos();
 });
+
