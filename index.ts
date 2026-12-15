@@ -2,7 +2,7 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { env } from "./src/config/env.js";
-import { UserRoutes } from "./src/routes/RoutesUser.js";
+import { UserRoutes } from "./src/routes/indexRoutes.js";
 import { iniciarLimpezaPedidos } from "./src/jobs/limpeza.job.js";
 
 export const app = express();
