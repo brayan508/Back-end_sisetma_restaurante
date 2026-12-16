@@ -1,8 +1,8 @@
 import type { Response } from "express";
 import type { AuthRequest } from "../../middlewares/auth.middlewares.js";
 import { db } from "../../prisma/db.js";
-
-
+import { pool } from "../../prisma/pool.js";
+import { exigirConfirmacaoDependencias } from "../../utils/exclusao.utils.js";
 
 export const listarProdutos = async (req: AuthRequest, res: Response) => {
   if (!req.userId) return res.status(401).json({ error: "Não autenticado" });
@@ -135,22 +135,65 @@ export const excluirProduto = async (req: AuthRequest, res: Response) => {
     return res.status(400).json({ error: "Produto inválido" });
   }
 
+  let client;
   try {
-    const produto = await db.orm.public.Produto.where({
-      id,
-      userId: req.userId,
-    }).first();
-    if (!produto) {
+    client = await pool.connect();
+    await client.query("BEGIN");
+
+    const produto = await client.query(
+      `SELECT id FROM public."Produto" WHERE id = $1 AND "userId" = $2 FOR UPDATE`,
+      [id, req.userId],
+    );
+    if (produto.rowCount === 0) {
+      await client.query("ROLLBACK");
       return res.status(404).json({ error: "Produto não encontrado" });
     }
 
-    await db.orm.public.Produto.where({ id, userId: req.userId }).update({ ativo: false });
+    const pedidos = await client.query<{ id: number }>(
+      `SELECT DISTINCT p.id
+       FROM public."Pedido" p
+       JOIN public."ItemPedido" i ON i."pedidoId" = p.id
+       WHERE p."userId" = $2 AND i."produtoId" = $1`,
+      [id, req.userId],
+    );
+    const idsPedidos = pedidos.rows.map((pedido) => pedido.id);
+    const itens = idsPedidos.length
+      ? await client.query<{ count: string }>(
+          `SELECT COUNT(*)::text AS count FROM public."ItemPedido" WHERE "pedidoId" = ANY($1::int[])`,
+          [idsPedidos],
+        )
+      : { rows: [{ count: "0" }] };
+    const dependencias = {
+      pedidos: idsPedidos.length,
+      itens: Number(itens.rows[0]?.count ?? 0),
+    };
 
+    if (!exigirConfirmacaoDependencias(req, res, dependencias)) {
+      await client.query("ROLLBACK");
+      return;
+    }
+
+    if (idsPedidos.length) {
+      await client.query(
+        `DELETE FROM public."ItemPedido" WHERE "pedidoId" = ANY($1::int[])`,
+        [idsPedidos],
+      );
+      await client.query(
+        `DELETE FROM public."Pedido" WHERE "id" = ANY($1::int[]) AND "userId" = $2`,
+        [idsPedidos, req.userId],
+      );
+    }
+    await client.query(
+      `DELETE FROM public."Produto" WHERE id = $1 AND "userId" = $2`,
+      [id, req.userId],
+    );
+    await client.query("COMMIT");
     return res.status(204).send();
   } catch (error) {
+    if (client) await client.query("ROLLBACK");
     console.error("Erro ao excluir produto:", error);
-    return res.status(409).json({
-      error: "Não foi possível excluir. O produto pode estar em uso em pedidos.",
-    });
+    return res.status(500).json({ error: "Erro ao excluir produto" });
+  } finally {
+    client?.release();
   }
 };

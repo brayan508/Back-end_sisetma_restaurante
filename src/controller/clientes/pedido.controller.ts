@@ -1,5 +1,7 @@
 import type { Response } from "express";
 import { db } from "../../prisma/db.js";
+import { pool } from "../../prisma/pool.js";
+import { exigirConfirmacaoDependencias } from "../../utils/exclusao.utils.js";
 import type {
   AuthRequest,
   MesaRequest,
@@ -12,11 +14,12 @@ export const criarPedido = async (req: MesaRequest, res: Response) => {
   }
 
   const bruto = req.body.itens;
-  const nomeCliente = typeof req.body.nomeCliente === "string"
-    ? req.body.nomeCliente.trim()
-    : "";
+  const nomeCliente =
+    typeof req.body.nomeCliente === "string" ? req.body.nomeCliente.trim() : "";
   if (!nomeCliente || nomeCliente.length > 80) {
-    return res.status(400).json({ error: "Informe seu nome (até 80 caracteres)" });
+    return res
+      .status(400)
+      .json({ error: "Informe seu nome (até 80 caracteres)" });
   }
 
   if (!Array.isArray(bruto) || bruto.length === 0 || bruto.length > 50) {
@@ -149,9 +152,12 @@ export const encerrarPedido = async (req: AuthRequest, res: Response) => {
       userId: req.userId,
     }).first();
 
-    if (!pedido) return res.status(404).json({ error: "Pedido não encontrado" });
+    if (!pedido)
+      return res.status(404).json({ error: "Pedido não encontrado" });
     if (pedido.status === "cancelado") {
-      return res.status(409).json({ error: "Não é possível encerrar um pedido cancelado" });
+      return res
+        .status(409)
+        .json({ error: "Não é possível encerrar um pedido cancelado" });
     }
 
     await db.orm.public.Pedido.where({
@@ -166,3 +172,52 @@ export const encerrarPedido = async (req: AuthRequest, res: Response) => {
   }
 };
 
+export const excluirPedido = async (req: AuthRequest, res: Response) => {
+  const pedidoId = Number(req.params.id);
+  if (!req.userId) return res.status(401).json({ error: "Não autenticado" });
+  if (!Number.isInteger(pedidoId)) {
+    return res.status(400).json({ error: "Pedido inválido" });
+  }
+
+  let client;
+  try {
+    client = await pool.connect();
+    await client.query("BEGIN");
+
+    const pedido = await client.query(
+      `SELECT id FROM public."Pedido" WHERE id = $1 AND "userId" = $2 FOR UPDATE`,
+      [pedidoId, req.userId],
+    );
+    if (pedido.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "Pedido não encontrado" });
+    }
+
+    const itens = await client.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM public."ItemPedido" WHERE "pedidoId" = $1`,
+      [pedidoId],
+    );
+    const dependencias = { itens: Number(itens.rows[0]?.count ?? 0) };
+    if (!exigirConfirmacaoDependencias(req, res, dependencias)) {
+      await client.query("ROLLBACK");
+      return;
+    }
+
+    await client.query(
+      `DELETE FROM public."ItemPedido" WHERE "pedidoId" = $1`,
+      [pedidoId],
+    );
+    await client.query(
+      `DELETE FROM public."Pedido" WHERE id = $1 AND "userId" = $2`,
+      [pedidoId, req.userId],
+    );
+    await client.query("COMMIT");
+    return res.status(204).send();
+  } catch (error) {
+    if (client) await client.query("ROLLBACK");
+    console.error("Erro ao excluir pedido:", error);
+    return res.status(500).json({ error: "Erro ao excluir pedido" });
+  } finally {
+    client?.release();
+  }
+};

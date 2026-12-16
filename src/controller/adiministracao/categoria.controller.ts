@@ -1,7 +1,8 @@
 import type { Response } from "express";
 import { db } from "../../prisma/db.js";
 import type { AuthRequest } from "../../middlewares/auth.middlewares.js";
-
+import { pool } from "../../prisma/pool.js";
+import { exigirConfirmacaoDependencias } from "../../utils/exclusao.utils.js";
 
 export const atualizarCategoria = async (req: AuthRequest, res: Response) => {
   if (!req.userId) return res.status(401).json({ error: "Não autenticado" });
@@ -25,7 +26,9 @@ export const atualizarCategoria = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: "Categoria não encontrada" });
     }
 
-    await db.orm.public.Categoria.where({ id, userId: req.userId }).update({ nome });
+    await db.orm.public.Categoria.where({ id, userId: req.userId }).update({
+      nome,
+    });
 
     return res.json({ id, nome });
   } catch (error) {
@@ -42,39 +45,82 @@ export const excluirCategoria = async (req: AuthRequest, res: Response) => {
     return res.status(400).json({ error: "Categoria inválida" });
   }
 
+  let client;
   try {
-    const categoria = await db.orm.public.Categoria.where({
-      id,
-      userId: req.userId,
-    }).first();
-    if (!categoria) {
+    client = await pool.connect();
+    await client.query("BEGIN");
+
+    const categoria = await client.query(
+      `SELECT id FROM public."Categoria" WHERE id = $1 AND "userId" = $2 FOR UPDATE`,
+      [id, req.userId],
+    );
+    if (categoria.rowCount === 0) {
+      await client.query("ROLLBACK");
       return res.status(404).json({ error: "Categoria não encontrada" });
     }
 
-    const emUso = await db.orm.public.Produto.where({
-      categoriaId: id,
-      userId: req.userId,
-    }).first();
-    if (emUso) {
-      return res.status(409).json({
-        error:
-          "Esta categoria possui produtos. Mova ou remova os produtos antes de excluí-la.",
-      });
+    await client.query(
+      `SELECT id FROM public."Produto" WHERE "categoriaId" = $1 AND "userId" = $2 FOR UPDATE`,
+      [id, req.userId],
+    );
+    const produtos = await client.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM public."Produto" WHERE "categoriaId" = $1 AND "userId" = $2`,
+      [id, req.userId],
+    );
+    const pedidos = await client.query<{ id: number }>(
+      `SELECT DISTINCT p.id
+       FROM public."Pedido" p
+       JOIN public."ItemPedido" i ON i."pedidoId" = p.id
+       JOIN public."Produto" pr ON pr.id = i."produtoId"
+       WHERE p."userId" = $2 AND pr."userId" = $2 AND pr."categoriaId" = $1`,
+      [id, req.userId],
+    );
+    const idsPedidos = pedidos.rows.map((pedido) => pedido.id);
+    const itens = idsPedidos.length
+      ? await client.query<{ count: string }>(
+          `SELECT COUNT(*)::text AS count FROM public."ItemPedido" WHERE "pedidoId" = ANY($1::int[])`,
+          [idsPedidos],
+        )
+      : { rows: [{ count: "0" }] };
+    const dependencias = {
+      produtos: Number(produtos.rows[0]?.count ?? 0),
+      pedidos: idsPedidos.length,
+      itens: Number(itens.rows[0]?.count ?? 0),
+    };
+
+    if (!exigirConfirmacaoDependencias(req, res, dependencias)) {
+      await client.query("ROLLBACK");
+      return;
     }
 
-    await db.orm.public.Categoria.where({ id, userId: req.userId }).delete();
-
+    if (idsPedidos.length) {
+      await client.query(
+        `DELETE FROM public."ItemPedido" WHERE "pedidoId" = ANY($1::int[])`,
+        [idsPedidos],
+      );
+      await client.query(
+        `DELETE FROM public."Pedido" WHERE "id" = ANY($1::int[]) AND "userId" = $2`,
+        [idsPedidos, req.userId],
+      );
+    }
+    await client.query(
+      `DELETE FROM public."Produto" WHERE "categoriaId" = $1 AND "userId" = $2`,
+      [id, req.userId],
+    );
+    await client.query(
+      `DELETE FROM public."Categoria" WHERE id = $1 AND "userId" = $2`,
+      [id, req.userId],
+    );
+    await client.query("COMMIT");
     return res.status(204).send();
   } catch (error) {
+    if (client) await client.query("ROLLBACK");
     console.error("Erro ao excluir categoria:", error);
     return res.status(500).json({ error: "Erro ao excluir categoria" });
+  } finally {
+    client?.release();
   }
 };
-
-
-
-
-
 
 export const listarCategorias = async (req: AuthRequest, res: Response) => {
   if (!req.userId) return res.status(401).json({ error: "Não autenticado" });

@@ -71,3 +71,35 @@ export const listarFuncionarios = async (req: AuthRequest, res: Response) => {
     return res.status(500).json({ error: "Erro ao listar funcionários" });
   }
 };
+
+export const excluirFuncionario = async (req: AuthRequest, res: Response) => {
+  if (!req.userId) return res.status(401).json({ error: "Não autenticado" });
+
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: "Funcionário inválido" });
+  }
+
+  try {
+    const funcionario = await db.orm.public.Funcionario.where({
+      id,
+      userId: req.userId,
+    }).first();
+    if (!funcionario) {
+      return res.status(404).json({ error: "Funcionário não encontrado" });
+    }
+
+    await db.orm.public.Funcionario.where({ id, userId: req.userId }).delete();
+
+    return res.status(204).send();
+  } catch (error: any) {
+    console.error("Erro ao excluir funcionário:", error);
+
+    if (error?.sqlState === "23503" || error?.code === "23503") {
+      return res.status(409).json({
+        error: "Este funcionário possui registros vinculados e não pode ser excluído.",
+      });
+    }
+    return res.status(500).json({ error: "Erro ao excluir funcionário" });
+  }
+};
