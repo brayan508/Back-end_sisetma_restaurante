@@ -8,6 +8,7 @@ import { cardapioRoutes } from "./cardapio.routes.js";
 import { pedidosRoutes } from "./pedidos.routes.js";
 import { sessaoRoutes } from "./sessao.routes.js";
 import { caixaRoutes } from "./caixa.routes.js";
+import { configuracoesRoutes } from "./configuracoes.routes.js";
 
 export const UserRoutes = Router();
 
@@ -21,3 +22,4 @@ UserRoutes.use("/api/cardapio", cardapioRoutes);
 UserRoutes.use("/api/pedidos", pedidosRoutes);
 UserRoutes.use("/api/sessao", sessaoRoutes);
 UserRoutes.use("/api/caixa", caixaRoutes);
+UserRoutes.use("/api/configuracoes", configuracoesRoutes);

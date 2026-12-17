@@ -4,6 +4,8 @@ import { z } from "zod";
 const envSchema = z.object({
   DATABASE_URL: z.string().trim().min(1),
   JWT_SECRET: z.string().min(1),
+  SUPABASE_URL: z.string().url(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().trim().min(1),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   CORS_ORIGINS: z.string().default(""),

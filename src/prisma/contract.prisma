@@ -8,6 +8,8 @@ model User {
   cnpj         String             @unique
   passwordHash String
   phone        String?
+  fotoPerfilUrl String?
+  fotoCapaUrl   String?
   funcionarios Funcionario[]
   mesas        Mesa[]
   categorias   Categoria[]
