@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'57f342ee9190653bb2c0ee07bee4e35a6c8364d70437ed2ec097b880590b16a4'>;
+  StorageHashBase<'1b0e64cde4ad62010940f07c13d04613a80bf28eeda1cca2c12dc2f082b2af4a'>;
 export type ExecutionHash =
   ExecutionHashBase<'43747e98178f16244f55dde81f9ff443b01b3e160f7a125fef28686bd49d914b'>;
 export type ProfileHash =
@@ -442,6 +442,8 @@ export namespace Models {
     cnpj: FieldOutputTypes['public']['User']['cnpj'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
+    fotoCapaUrl: FieldOutputTypes['public']['User']['fotoCapaUrl'];
+    fotoPerfilUrl: FieldOutputTypes['public']['User']['fotoPerfilUrl'];
     id: FieldOutputTypes['public']['User']['id'];
     name: FieldOutputTypes['public']['User']['name'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
@@ -1157,6 +1159,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly fotoCapaUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly fotoPerfilUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1845,6 +1859,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly fotoCapaUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fotoPerfilUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1942,6 +1964,8 @@ type ContractBase = Omit<
                 readonly cnpj: { readonly column: 'cnpj' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly email: { readonly column: 'email' };
+                readonly fotoCapaUrl: { readonly column: 'fotoCapaUrl' };
+                readonly fotoPerfilUrl: { readonly column: 'fotoPerfilUrl' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly passwordHash: { readonly column: 'passwordHash' };

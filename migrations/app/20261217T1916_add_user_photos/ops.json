@@ -1,0 +1,122 @@
+[
+  {
+    "id": "column.public.User.fotoCapaUrl",
+    "label": "Add column \"fotoCapaUrl\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "fotoCapaUrl",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"fotoCapaUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "fotoCapaUrl"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"fotoCapaUrl\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"fotoCapaUrl\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"fotoCapaUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"fotoCapaUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "fotoCapaUrl"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"fotoCapaUrl\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"fotoCapaUrl\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "fotoCapaUrl",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.fotoPerfilUrl",
+    "label": "Add column \"fotoPerfilUrl\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "fotoPerfilUrl",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"fotoPerfilUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "fotoPerfilUrl"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"fotoPerfilUrl\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"fotoPerfilUrl\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"fotoPerfilUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"fotoPerfilUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "fotoPerfilUrl"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"fotoPerfilUrl\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"fotoPerfilUrl\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "fotoPerfilUrl",
+          "text"
+        ]
+      }
+    ]
+  }
+]

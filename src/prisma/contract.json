@@ -1058,6 +1058,20 @@
                   "kind": "scalar"
                 }
               },
+              "fotoCapaUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fotoPerfilUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1199,6 +1213,12 @@
                 },
                 "email": {
                   "column": "email"
+                },
+                "fotoCapaUrl": {
+                  "column": "fotoCapaUrl"
+                },
+                "fotoPerfilUrl": {
+                  "column": "fotoPerfilUrl"
                 },
                 "id": {
                   "column": "id"
@@ -2066,6 +2086,16 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "fotoCapaUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "fotoPerfilUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -2153,7 +2183,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "57f342ee9190653bb2c0ee07bee4e35a6c8364d70437ed2ec097b880590b16a4"
+    "storageHash": "1b0e64cde4ad62010940f07c13d04613a80bf28eeda1cca2c12dc2f082b2af4a"
   },
   "execution": {
     "executionHash": "43747e98178f16244f55dde81f9ff443b01b3e160f7a125fef28686bd49d914b",

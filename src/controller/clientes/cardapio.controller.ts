@@ -104,13 +104,18 @@ export const cardapioDaSessao = async (req: MesaRequest, res: Response) => {
             nome: p.nome,
             descricao: p.descricao,
             precoCentavos: p.precoCentavos,
+            imagemUrl: p.imagemUrl ?? null,
           })),
       }))
       .filter((c) => c.produtos.length > 0) // esconde categorias vazias
       .sort((a, b) => a.nome.localeCompare(b.nome));
 
     return res.json({
-      estabelecimento: { nome: dono?.name ?? "" },
+      estabelecimento: {
+        nome: dono?.name ?? "",
+        fotoPerfilUrl: dono?.fotoPerfilUrl ?? null,
+        fotoCapaUrl: dono?.fotoCapaUrl ?? null,
+      },
       mesa: { numero: mesa.numero }, // não expõe o id interno
       categorias: resultado,
     });

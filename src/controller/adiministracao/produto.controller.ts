@@ -1,8 +1,36 @@
 import type { Response } from "express";
+import crypto from "node:crypto";
 import type { AuthRequest } from "../../middlewares/auth.middlewares.js";
+import { EXTENSOES } from "../../middlewares/upload.middlewares.js";
 import { db } from "../../prisma/db.js";
 import { pool } from "../../prisma/pool.js";
 import { exigirConfirmacaoDependencias } from "../../utils/exclusao.utils.js";
+import { BUCKET, supabase } from "../../config/supabase.js";
+
+async function enviarImagemProduto(userId: number, arquivo: Express.Multer.File) {
+  const extensao = EXTENSOES[arquivo.mimetype];
+  if (!extensao) throw new Error("Formato de imagem não permitido");
+
+  const caminho = `produtos/${userId}/${crypto.randomUUID()}${extensao}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(caminho, arquivo.buffer, {
+    contentType: arquivo.mimetype,
+    upsert: false,
+  });
+  if (error) throw error;
+
+  return supabase.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl;
+}
+
+async function apagarImagemProduto(url?: string | null) {
+  if (!url) return;
+  const marcador = `/${BUCKET}/`;
+  const inicio = url.indexOf(marcador);
+  if (inicio < 0) return;
+
+  const caminho = url.slice(inicio + marcador.length);
+  const { error } = await supabase.storage.from(BUCKET).remove([caminho]);
+  if (error) console.error("Erro ao apagar imagem do produto no Storage:", error.message);
+}
 
 export const listarProdutos = async (req: AuthRequest, res: Response) => {
   if (!req.userId) return res.status(401).json({ error: "Não autenticado" });
@@ -21,6 +49,7 @@ export const listarProdutos = async (req: AuthRequest, res: Response) => {
         nome: p.nome,
         descricao: p.descricao,
         precoCentavos: p.precoCentavos,
+        imagemUrl: p.imagemUrl ?? null,
         ativo: p.ativo,
         categoriaId: p.categoriaId,
         categoriaNome: nomeDaCategoria.get(p.categoriaId) ?? "",
@@ -37,6 +66,7 @@ export const adicionarProduto = async (req: AuthRequest, res: Response) => {
   const descricao = String(req.body.descricao ?? "").trim();
   const precoCentavos = Number(req.body.precoCentavos);
   const categoriaId = Number(req.body.categoriaId);
+  let imagemEnviada: string | null = null;
 
   if (nome.length < 2 || nome.length > 100) {
     return res.status(400).json({ error: "Nome inválido" });
@@ -59,16 +89,20 @@ export const adicionarProduto = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ error: "Categoria não encontrada" });
     }
 
+    imagemEnviada = req.file ? await enviarImagemProduto(req.userId, req.file) : null;
+
     const produto = await db.orm.public.Produto.create({
       nome,
       precoCentavos,
       categoriaId,
       userId: req.userId,
+      imagemUrl: imagemEnviada,
       ...(descricao && { descricao }),
     });
 
-    return res.status(201).json({ id: produto.id, nome: produto.nome });
+    return res.status(201).json({ id: produto.id, nome: produto.nome, imagemUrl: produto.imagemUrl });
   } catch (error) {
+    if (imagemEnviada) await apagarImagemProduto(imagemEnviada);
     console.error("Erro ao cadastrar produto:", error);
     return res.status(500).json({ error: "Erro ao cadastrar produto" });
   }
@@ -96,6 +130,7 @@ export const atualizarProduto = async (req: AuthRequest, res: Response) => {
     return res.status(400).json({ error: "Categoria inválida" });
   }
 
+  let imagemEnviada: string | null = null;
   try {
     const produto = await db.orm.public.Produto.where({
       id,
@@ -113,15 +148,22 @@ export const atualizarProduto = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ error: "Categoria não encontrada" });
     }
 
+    imagemEnviada = req.file ? await enviarImagemProduto(req.userId, req.file) : null;
+    const imagemUrl = imagemEnviada ?? produto.imagemUrl;
+
     await db.orm.public.Produto.where({ id, userId: req.userId }).update({
       nome,
       descricao,
       precoCentavos,
       categoriaId,
+      imagemUrl,
     });
 
-    return res.json({ id, nome });
+    if (req.file && produto.imagemUrl) await apagarImagemProduto(produto.imagemUrl);
+
+    return res.json({ id, nome, imagemUrl });
   } catch (error) {
+    if (imagemEnviada) await apagarImagemProduto(imagemEnviada);
     console.error("Erro ao atualizar produto:", error);
     return res.status(500).json({ error: "Erro ao atualizar produto" });
   }
