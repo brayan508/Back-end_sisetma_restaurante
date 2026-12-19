@@ -1034,6 +1034,13 @@
           },
           "User": {
             "fields": {
+              "cidade": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "cnpj": {
                 "nullable": false,
                 "type": {
@@ -1058,6 +1065,13 @@
                   "kind": "scalar"
                 }
               },
+              "estado": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "fotoCapaUrl": {
                 "nullable": true,
                 "type": {
@@ -1066,6 +1080,20 @@
                 }
               },
               "fotoPerfilUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "horarioAbertura": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "horarioFechamento": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -1205,6 +1233,9 @@
             },
             "storage": {
               "fields": {
+                "cidade": {
+                  "column": "cidade"
+                },
                 "cnpj": {
                   "column": "cnpj"
                 },
@@ -1214,11 +1245,20 @@
                 "email": {
                   "column": "email"
                 },
+                "estado": {
+                  "column": "estado"
+                },
                 "fotoCapaUrl": {
                   "column": "fotoCapaUrl"
                 },
                 "fotoPerfilUrl": {
                   "column": "fotoPerfilUrl"
+                },
+                "horarioAbertura": {
+                  "column": "horarioAbertura"
+                },
+                "horarioFechamento": {
+                  "column": "horarioFechamento"
                 },
                 "id": {
                   "column": "id"
@@ -2068,6 +2108,11 @@
             },
             "User": {
               "columns": {
+                "cidade": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "cnpj": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2086,12 +2131,27 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "estado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "fotoCapaUrl": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
                 },
                 "fotoPerfilUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "horarioAbertura": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "horarioFechamento": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -2183,7 +2243,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1b0e64cde4ad62010940f07c13d04613a80bf28eeda1cca2c12dc2f082b2af4a"
+    "storageHash": "6d4ed59255b3fa661112c236a98d8350c2b6a220ef3fe64b1892441756db071d"
   },
   "execution": {
     "executionHash": "43747e98178f16244f55dde81f9ff443b01b3e160f7a125fef28686bd49d914b",

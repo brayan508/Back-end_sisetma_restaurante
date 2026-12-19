@@ -1,0 +1,242 @@
+[
+  {
+    "id": "column.public.User.cidade",
+    "label": "Add column \"cidade\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cidade",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cidade\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "cidade"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cidade\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cidade\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"cidade\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cidade\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "cidade"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cidade\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"cidade\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "cidade",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.estado",
+    "label": "Add column \"estado\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "estado",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"estado\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "estado"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"estado\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"estado\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"estado\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"estado\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "estado"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"estado\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"estado\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "estado",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.horarioAbertura",
+    "label": "Add column \"horarioAbertura\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "horarioAbertura",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"horarioAbertura\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "horarioAbertura"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"horarioAbertura\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"horarioAbertura\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"horarioAbertura\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"horarioAbertura\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "horarioAbertura"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"horarioAbertura\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"horarioAbertura\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "horarioAbertura",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.horarioFechamento",
+    "label": "Add column \"horarioFechamento\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "horarioFechamento",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"horarioFechamento\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "horarioFechamento"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"horarioFechamento\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"horarioFechamento\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"horarioFechamento\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"horarioFechamento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "horarioFechamento"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"horarioFechamento\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"horarioFechamento\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "horarioFechamento",
+          "text"
+        ]
+      }
+    ]
+  }
+]

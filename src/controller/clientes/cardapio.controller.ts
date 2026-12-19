@@ -113,6 +113,10 @@ export const cardapioDaSessao = async (req: MesaRequest, res: Response) => {
     return res.json({
       estabelecimento: {
         nome: dono?.name ?? "",
+        cidade: dono?.cidade ?? "",
+        estado: dono?.estado ?? "",
+        horarioAbertura: dono?.horarioAbertura ?? "",
+        horarioFechamento: dono?.horarioFechamento ?? "",
         fotoPerfilUrl: dono?.fotoPerfilUrl ?? null,
         fotoCapaUrl: dono?.fotoCapaUrl ?? null,
       },

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'1b0e64cde4ad62010940f07c13d04613a80bf28eeda1cca2c12dc2f082b2af4a'>;
+  StorageHashBase<'6d4ed59255b3fa661112c236a98d8350c2b6a220ef3fe64b1892441756db071d'>;
 export type ExecutionHash =
   ExecutionHashBase<'43747e98178f16244f55dde81f9ff443b01b3e160f7a125fef28686bd49d914b'>;
 export type ProfileHash =
@@ -439,11 +439,15 @@ export namespace Models {
     readonly [RelationKeys]?: 'mesa' | 'pedidos' | 'user';
   };
   export type public_User = {
+    cidade: FieldOutputTypes['public']['User']['cidade'];
     cnpj: FieldOutputTypes['public']['User']['cnpj'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
+    estado: FieldOutputTypes['public']['User']['estado'];
     fotoCapaUrl: FieldOutputTypes['public']['User']['fotoCapaUrl'];
     fotoPerfilUrl: FieldOutputTypes['public']['User']['fotoPerfilUrl'];
+    horarioAbertura: FieldOutputTypes['public']['User']['horarioAbertura'];
+    horarioFechamento: FieldOutputTypes['public']['User']['horarioFechamento'];
     id: FieldOutputTypes['public']['User']['id'];
     name: FieldOutputTypes['public']['User']['name'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
@@ -1140,6 +1144,12 @@ type ContractBase = Omit<
             };
             readonly User: {
               columns: {
+                readonly cidade: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly cnpj: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1159,6 +1169,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly estado: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly fotoCapaUrl: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1166,6 +1182,18 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly fotoPerfilUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly horarioAbertura: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly horarioFechamento: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -1843,6 +1871,10 @@ type ContractBase = Omit<
           };
           readonly User: {
             readonly fields: {
+              readonly cidade: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly cnpj: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1859,11 +1891,23 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly estado: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly fotoCapaUrl: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly fotoPerfilUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly horarioAbertura: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly horarioFechamento: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -1961,11 +2005,15 @@ type ContractBase = Omit<
               readonly table: 'User';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly cidade: { readonly column: 'cidade' };
                 readonly cnpj: { readonly column: 'cnpj' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly email: { readonly column: 'email' };
+                readonly estado: { readonly column: 'estado' };
                 readonly fotoCapaUrl: { readonly column: 'fotoCapaUrl' };
                 readonly fotoPerfilUrl: { readonly column: 'fotoPerfilUrl' };
+                readonly horarioAbertura: { readonly column: 'horarioAbertura' };
+                readonly horarioFechamento: { readonly column: 'horarioFechamento' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly passwordHash: { readonly column: 'passwordHash' };
